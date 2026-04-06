@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GAIA Student Sign In</title>
+  <link rel="icon" type="image/png" href="/student/static/favicon.png">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --g500:#22803c;--g600:#13401d;--g400:#2daa52;--g300:#52c472;--g200:#96dfa9;--g100:#c8efd4;--g50:#edf8f1;
+      --bg:#f6f8f5;--bg2:#eef4ef;--bg3:#e3ece6;--bg4:#d5e1d9;
+      --text:#0a150d;--text2:#284433;--text3:#557160;--text4:#708777;
+      --border:rgba(13,42,19,0.09);--border2:rgba(13,42,19,0.16);--border3:rgba(13,42,19,0.26);
+      --red:#b91c1c;--red-bg:rgba(185,28,28,0.08);
+      --shadow:0 10px 36px rgba(7,26,11,0.13);
+      --r:8px;--rl:14px;
+    }
+    [data-theme="dark"]{
+      --bg:#0f1510;--bg2:#151d16;--bg3:#1b261c;--bg4:#222f23;
+      --text:#eef8f0;--text2:#d7eadb;--text3:#a9c7b0;--text4:#88a892;
+      --border:rgba(168,212,176,0.1);--border2:rgba(168,212,176,0.18);--border3:rgba(168,212,176,0.28);
+      --g50:#151d16;--g100:#1b261c;--g600:#2aaa52;--g500:#3dcb68;--g400:#52d878;--g300:#7de49a;--g200:#243328;
+      --red:#f87171;--red-bg:rgba(248,113,113,0.1);
+      --shadow:0 10px 36px rgba(0,0,0,0.7);
+    }
+    html,body{min-height:100%;font-family:'Manrope',sans-serif;font-size:15px;background:var(--bg);color:var(--text)}
+    body{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(420px,0.85fr)}
+    .promo{position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:56px;border-right:1px solid var(--border);overflow:hidden}
+    .promo-grid{position:absolute;inset:0;opacity:0.05;background:repeating-linear-gradient(0deg,transparent,transparent 28px,var(--g400) 28px,var(--g400) 29px),repeating-linear-gradient(90deg,transparent,transparent 28px,var(--g400) 28px,var(--g400) 29px);pointer-events:none}
+    .brand{display:flex;align-items:center;gap:10px;position:relative;z-index:1}
+    .logo-g{font-family:'Roboto',sans-serif;font-size:24px;font-weight:700;color:var(--g500);letter-spacing:4px;line-height:1}
+    .logo-sep{width:1px;height:18px;background:var(--border2)}
+    .logo-tag{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--text3);text-transform:uppercase}
+    .promo-copy{position:relative;z-index:1;max-width:620px;padding:42px 0}
+    .promo-kicker{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--g500);margin-bottom:10px;text-transform:uppercase}
+    .promo-title{font-family:'Roboto',sans-serif;font-size:56px;font-weight:700;line-height:0.98;color:var(--text);margin-bottom:16px}
+    .promo-title span{color:var(--g500)}
+    .promo-text{font-size:14px;color:var(--text3);line-height:1.85;font-weight:500;max-width:560px}
+    .promo-cards{position:relative;z-index:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .promo-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:16px}
+    .promo-card strong{display:block;font-size:13px;color:var(--text);margin-bottom:5px}
+    .promo-card span{font-size:12px;color:var(--text3);line-height:1.7}
+    .auth-wrap{display:flex;align-items:center;justify-content:center;padding:32px}
+    .card{width:min(430px,100%);background:var(--bg2);border:1px solid var(--border2);border-radius:var(--rl);padding:32px 28px;box-shadow:var(--shadow)}
+    .card-kicker{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--text4);text-transform:uppercase;margin-bottom:8px}
+    h1{font-family:'Roboto',sans-serif;font-size:24px;font-weight:600;color:var(--text);margin-bottom:8px}
+    .sub{font-size:12.5px;color:var(--text3);line-height:1.75;margin-bottom:22px;font-weight:500}
+    .fl{display:block;font-size:10px;font-weight:700;letter-spacing:1px;color:var(--text3);margin-bottom:7px;text-transform:uppercase}
+    .fi{width:100%;padding:10px 12px;border:1.5px solid var(--border2);border-radius:var(--r);font-size:13px;background:var(--bg);color:var(--text);font-family:'Manrope',sans-serif;transition:all 0.15s;margin-bottom:14px}
+    .fi:focus{outline:none;border-color:var(--g400);box-shadow:0 0 0 3px rgba(45,170,82,0.12)}
+    .pw-wrap{position:relative;margin-bottom:14px}
+    .pw-wrap .fi{padding-right:52px;margin-bottom:0}
+    .eye-btn{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:transparent;border:1px solid var(--border2);border-radius:6px;cursor:pointer;color:var(--text3);font-size:11px;font-weight:700;padding:5px 8px;line-height:1}
+    .eye-btn:hover{background:var(--bg3);color:var(--text2)}
+    .btn{width:100%;padding:11px 16px;border-radius:var(--r);font-size:13.5px;font-weight:700;cursor:pointer;border:none;font-family:'Manrope',sans-serif;transition:all 0.15s;display:flex;align-items:center;justify-content:center;gap:8px;letter-spacing:0.2px}
+    .btn-g{background:var(--g500);color:#fff;margin-bottom:10px}
+    .btn-g:hover{background:var(--g600);transform:translateY(-1px)}
+    .btn-out{background:transparent;color:var(--text2);border:1.5px solid var(--border3)}
+    .btn-out:hover{background:var(--bg3)}
+    .flash{min-height:20px;margin-top:14px;font-size:12px;font-weight:600;color:var(--red);text-align:center}
+    .auth-toggle{display:flex;gap:8px;margin-bottom:18px}
+    .auth-tab{flex:1;padding:8px 10px;border-radius:var(--r);border:1.5px solid var(--border2);background:transparent;color:var(--text3);font-size:12px;font-weight:700;cursor:pointer;transition:all 0.15s}
+    .auth-tab:hover{background:var(--bg3);color:var(--text2)}
+    .auth-tab.active{background:var(--g50);border-color:var(--g400);color:var(--g600)}
+    .hidden{display:none}
+    @media(max-width:980px){
+      body{grid-template-columns:1fr}
+      .promo{display:none}
+      .auth-wrap{min-height:100vh}
+    }
+  </style>
+</head>
+<body>
+  <section class="promo">
+    <div class="promo-grid"></div>
+    <div class="brand">
+      <span class="logo-g">GAIA</span>
+      <div class="logo-sep"></div>
+      <span class="logo-tag">Student</span>
+    </div>
+
+    <div class="promo-copy">
+      <div class="promo-kicker">Student Magnetic Processing</div>
+      <div class="promo-title">Same <span>GAIA</span> workflow, tuned for students.</div>
+      <div class="promo-text">Sign in to create projects and tasks, upload survey data, apply core corrections, preview your station map on Google Maps, run the guided processing pipeline, and generate a coursework-ready report.</div>
+    </div>
+
+    <div class="promo-cards">
+      <div class="promo-card"><strong>Guided workflow</strong><span>Move through projects, analysis, preview, processing, and results in the same structure as the main GAIA app.</span></div>
+      <div class="promo-card"><strong>Student-safe features</strong><span>Only the essential analysis controls stay visible, so the interface remains clear for coursework while keeping the main GAIA look and feel.</span></div>
+      <div class="promo-card"><strong>Preview before running</strong><span>Preview station locations on Google Maps before processing to catch mapping or coordinate issues early.</span></div>
+      <div class="promo-card"><strong>Aurora support</strong><span>Use Aurora Student to explain corrected profiles, QA warnings, and how to describe results in your report.</span></div>
+    </div>
+  </section>
+
+  <section class="auth-wrap">
+    <div class="card">
+      <div class="card-kicker">Account Access</div>
+      <h1>Sign in to GAIA Student</h1>
+      <p id="authSub" class="sub">Use your account to open the student workspace and continue with the same GAIA look, project flow, and preview step as the main app.</p>
+
+      <div class="auth-toggle">
+        <button id="signInTab" class="auth-tab active" type="button">Sign in</button>
+        <button id="signUpTab" class="auth-tab" type="button">Sign up</button>
+      </div>
+
+      <div id="nameRow" class="hidden">
+        <label class="fl" for="displayName">Full name</label>
+        <input id="displayName" class="fi" type="text" autocomplete="name" placeholder="Your name">
+      </div>
+
+      <label class="fl" for="email">Email</label>
+      <input id="email" class="fi" type="email" autocomplete="email" placeholder="you@example.com">
+
+      <label class="fl" for="password">Password</label>
+      <div class="pw-wrap">
+        <input id="password" class="fi" type="password" autocomplete="current-password" placeholder="Password">
+        <button class="eye-btn" type="button" id="eyeBtn" onclick="togglePw()" title="Show or hide password">SHOW</button>
+      </div>
+
+      <button id="emailPrimary" class="btn btn-g">Sign in</button>
+      <button id="googleSignIn" class="btn btn-out" type="button">Continue with Google</button>
+      <div id="flash" class="flash"></div>
+    </div>
+  </section>
+
+  <script>
+    function togglePw() {
+      var inp = document.getElementById('password');
+      var btn = document.getElementById('eyeBtn');
+      var show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      btn.textContent = show ? 'HIDE' : 'SHOW';
+    }
+  </script>
+  <script type="module">
+    import {signInWithEmail, signInWithGoogle, signUpWithEmail, waitForAuth} from "/student/static/js/auth.js";
+
+    const flash = document.getElementById("flash");
+    const email = document.getElementById("email");
+    const password = document.getElementById("password");
+    const displayName = document.getElementById("displayName");
+    const nameRow = document.getElementById("nameRow");
+    const authSub = document.getElementById("authSub");
+    const primaryButton = document.getElementById("emailPrimary");
+    const signInTab = document.getElementById("signInTab");
+    const signUpTab = document.getElementById("signUpTab");
+    let mode = "signin";
+
+    waitForAuth().then(user => { if (user) window.location.replace("/student"); });
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      const signUp = mode === "signup";
+      signInTab.classList.toggle("active", !signUp);
+      signUpTab.classList.toggle("active", signUp);
+      nameRow.classList.toggle("hidden", !signUp);
+      primaryButton.textContent = signUp ? "Create account" : "Sign in";
+      authSub.textContent = signUp
+        ? "Create a GAIA Student account to access the same project, analysis, preview, and results flow as the main app."
+        : "Use your account to open the student workspace and continue with the same GAIA look, project flow, and preview step as the main app.";
+      flash.textContent = "";
+    }
+
+    signInTab.addEventListener("click", () => setMode("signin"));
+    signUpTab.addEventListener("click", () => setMode("signup"));
+
+    primaryButton.addEventListener("click", async () => {
+      try {
+        if (mode === "signup") {
+          flash.textContent = "Creating account...";
+          await signUpWithEmail(email.value.trim(), password.value, displayName.value.trim());
+        } else {
+          flash.textContent = "Signing in...";
+          await signInWithEmail(email.value.trim(), password.value);
+        }
+        window.location.replace("/student");
+      } catch (err) { flash.textContent = err.message || "Could not sign in."; }
+    });
+
+    document.getElementById("googleSignIn").addEventListener("click", async () => {
+      try {
+        flash.textContent = "Opening Google sign-in...";
+        await signInWithGoogle();
+        window.location.replace("/student");
+      } catch (err) { flash.textContent = err.message || "Could not sign in with Google."; }
+    });
+
+    password.addEventListener("keydown", e => { if (e.key === "Enter") primaryButton.click(); });
+  </script>
+</body>
+</html>

@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GAIA Student</title>
+  <link rel="icon" type="image/png" href="/student/static/favicon.png">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&family=Roboto+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* === DESIGN TOKENS (matches main GAIA app) === */
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --g900:#040f06;--g800:#071a0b;--g700:#0d2a13;--g600:#13401d;--g500:#22803c;
+      --g400:#2daa52;--g300:#52c472;--g200:#96dfa9;--g100:#c8efd4;--g50:#edf8f1;--g25:#f6fcf8;
+      --bg:#f6f8f5;--bg2:#eef4ef;--bg3:#e3ece6;--bg4:#d5e1d9;
+      --text:#0a150d;--text2:#284433;--text3:#557160;--text4:#708777;
+      --border:rgba(13,42,19,0.09);--border2:rgba(13,42,19,0.16);--border3:rgba(13,42,19,0.26);
+      --red:#b91c1c;--red-bg:rgba(185,28,28,0.08);
+      --blue:#1a5f8c;--blue-bg:rgba(26,95,140,0.1);
+      --amber:#a85e0e;--amber-bg:rgba(168,94,14,0.1);
+      --shadow:0 1px 3px rgba(7,26,11,0.06);
+      --shadow-md:0 4px 14px rgba(7,26,11,0.09);
+      --shadow-lg:0 10px 36px rgba(7,26,11,0.13);
+      --r:8px;--rl:14px;
+    }
+    [data-theme="dark"]{
+      --bg:#0f1510;--bg2:#151d16;--bg3:#1b261c;--bg4:#222f23;
+      --text:#eef8f0;--text2:#d7eadb;--text3:#a9c7b0;--text4:#88a892;
+      --border:rgba(168,212,176,0.1);--border2:rgba(168,212,176,0.18);--border3:rgba(168,212,176,0.28);
+      --g50:#151d16;--g100:#1b261c;--g200:#243328;
+      --g500:#3dcb68;--g400:#52d878;--g300:#7de49a;--g600:#2aaa52;
+      --red:#f87171;--red-bg:rgba(248,113,113,0.1);
+      --blue:#60b4e0;--blue-bg:rgba(96,180,224,0.12);
+      --amber:#f0a644;--amber-bg:rgba(240,166,68,0.13);
+      --shadow:0 1px 3px rgba(0,0,0,0.5);
+      --shadow-md:0 4px 14px rgba(0,0,0,0.55);
+      --shadow-lg:0 10px 36px rgba(0,0,0,0.7);
+    }
+
+    html,body{height:100%;font-family:'Manrope',sans-serif;font-size:15px;background:var(--bg);overflow:hidden;transition:background 0.2s;color:var(--text)}
+    button,input,textarea,select{font:inherit;color:inherit}
+
+    /* SHELL */
+    #shell{display:flex;flex-direction:column;height:100vh;background:var(--bg);transition:background 0.2s,color 0.2s}
+
+    /* TOP NAV */
+    .topnav{height:54px;border-bottom:1px solid var(--border2);display:flex;align-items:center;padding:0 22px;flex-shrink:0;background:var(--bg);z-index:20;transition:background 0.2s,border-color 0.2s}
+    .logo{display:flex;align-items:center;gap:8px;margin-right:24px;text-decoration:none;cursor:pointer}
+    .logo-g{font-family:'Roboto',sans-serif;font-size:21px;font-weight:700;color:var(--g500);letter-spacing:3px;line-height:1}
+    .logo-sep{width:1px;height:16px;background:var(--border2)}
+    .logo-tag{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--text3);text-transform:uppercase}
+    .nav-links{display:flex;height:100%;align-items:center;gap:1px;flex:1;overflow-x:auto}
+    .nav-links::-webkit-scrollbar{display:none}
+    .nlnk{padding:0 14px;height:38px;display:flex;align-items:center;font-size:13.5px;font-weight:600;color:var(--text3);cursor:pointer;border-radius:var(--r);transition:all 0.15s;white-space:nowrap;border-bottom:2px solid transparent;user-select:none}
+    .nlnk:hover{color:var(--text2);background:var(--bg3)}
+    .nlnk.active{color:var(--g500);background:var(--g50);border-bottom-color:var(--g400)}
+    .nav-right{display:flex;align-items:center;gap:7px;margin-left:12px;flex-shrink:0}
+    .ibtn{width:32px;height:32px;border-radius:var(--r);border:1px solid var(--border2);background:var(--bg);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all 0.15s;color:var(--text2)}
+    .ibtn:hover{background:var(--bg3);border-color:var(--border3)}
+
+    /* BADGES */
+    .badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:0.3px}
+    .bg{background:var(--g50);color:var(--g600);border:1px solid var(--g100)}
+    .br{background:var(--red-bg);color:var(--red)}
+
+    /* FLASH BAR */
+    #flash{padding:7px 22px;font-size:12.5px;font-weight:600;border-bottom:1px solid var(--border);background:var(--bg2);color:var(--text3);display:none;flex-shrink:0}
+    #flash[data-tone="success"]{color:var(--g600);background:var(--g50)}
+    #flash[data-tone="error"]{color:var(--red);background:var(--red-bg)}
+    #flash[data-tone="info"]{color:var(--blue);background:var(--blue-bg)}
+
+    /* BODY */
+    .body{display:flex;flex:1;overflow:hidden}
+
+    /* SIDEBAR */
+    .sidebar{width:220px;min-width:220px;border-right:1px solid var(--border);background:var(--bg2);flex-shrink:0;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;transition:background 0.2s,border-color 0.2s}
+    .sidebar.off{display:none}
+    .sidebar::-webkit-scrollbar{width:3px}
+    .sidebar::-webkit-scrollbar-thumb{background:var(--border2)}
+    .sbs{padding:14px 0 8px}
+    .sbh{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--text4);padding:0 16px 8px;text-transform:uppercase}
+    .sbi{display:flex;align-items:center;gap:9px;padding:9px 16px;cursor:pointer;font-size:13px;font-weight:600;color:var(--text3);border-left:2px solid transparent;transition:all 0.14s;background:none;border-top:none;border-right:none;border-bottom:none;width:100%;text-align:left;font-family:'Manrope',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .sbi:hover{color:var(--text2);background:var(--bg3);border-left-color:var(--g200)}
+    .sbi.active{color:var(--g600);background:var(--g50);border-left-color:var(--g400)}
+    .sb-empty{padding:6px 16px 10px;font-size:12px;color:var(--text4);font-style:italic}
+    .sb-divider{height:1px;background:var(--border);margin:4px 16px}
+    .sb-study{padding:12px 16px}
+    .sb-meta-line{font-size:12px;color:var(--text4);font-weight:500;line-height:1.5}
+    .sb-meta-line strong{color:var(--text2);font-weight:700}
+
+    /* MAIN */
+    .main{flex:1;overflow:hidden;display:flex;flex-direction:column}
+    .screen{display:none;flex:1;flex-direction:column;overflow:hidden}
+    .screen.active{display:flex;animation:fadeUp 0.22s cubic-bezier(0.22,1,0.36,1)}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    .shdr{padding:18px 26px 14px;border-bottom:1px solid var(--border);flex-shrink:0}
+    .stitle{font-family:'Roboto',sans-serif;font-size:20px;font-weight:600;color:var(--text)}
+    .ssub{font-size:13px;color:var(--text3);margin-top:3px;font-weight:500}
+    .scroll{flex:1;overflow-y:auto;padding:20px 26px}
+    .scroll::-webkit-scrollbar{width:3px}
+    .scroll::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+    /* BUTTONS */
+    .btn{display:inline-flex;align-items:center;gap:6px;padding:10px 22px;border-radius:var(--r);font-size:14px;font-weight:700;cursor:pointer;border:none;font-family:'Manrope',sans-serif;letter-spacing:0.2px;white-space:nowrap;transition:all 0.15s}
+    .btn-g{background:var(--g500);color:#fff}
+    .btn-g:hover{background:var(--g600);transform:translateY(-1px);box-shadow:var(--shadow-md)}
+    .btn-out{background:transparent;color:var(--text2);border:1.5px solid var(--border3)}
+    .btn-out:hover{background:var(--bg3)}
+    .btn-ghost{background:transparent;color:var(--g500);border:1.5px solid var(--g200)}
+    .btn-ghost:hover{background:var(--g50)}
+    .btn-sm{padding:6px 13px;font-size:12px}
+    .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+
+    /* CARDS */
+    .card{background:var(--bg);border:1px solid var(--border);border-radius:var(--rl);padding:17px}
+
+    /* FORM */
+    .fl{font-size:10px;font-weight:700;letter-spacing:1px;color:var(--text3);margin-bottom:7px;display:block;text-transform:uppercase}
+    .fi{width:100%;padding:9px 12px;border:1.5px solid var(--border2);border-radius:var(--r);font-size:13px;background:var(--bg);color:var(--text);font-family:'Manrope',sans-serif;transition:all 0.15s}
+    .fi:focus{outline:none;border-color:var(--g400);box-shadow:0 0 0 3px rgba(45,170,82,0.12)}
+    .ftxt{width:100%;padding:10px 12px;border:1.5px solid var(--border2);border-radius:var(--r);font-size:13px;background:var(--bg);color:var(--text);font-family:'Manrope',sans-serif;resize:none;line-height:1.7;transition:all 0.15s}
+    .ftxt:focus{outline:none;border-color:var(--g400);box-shadow:0 0 0 3px rgba(45,170,82,0.12)}
+    .fsel{width:100%;padding:9px 12px;border:1.5px solid var(--border2);border-radius:var(--r);font-size:13px;background:var(--bg);color:var(--text);font-family:'Manrope',sans-serif;cursor:pointer;transition:all 0.15s}
+    .frow{margin-bottom:16px}
+    .frow:last-child{margin-bottom:0}
+    .fgrid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+    /* RADIO GROUPS */
+    .radio-group{display:flex;gap:8px;flex-wrap:wrap}
+    .radio-opt{flex:1;min-width:110px;display:flex;align-items:center;gap:8px;padding:10px 13px;border-radius:var(--r);border:1.5px solid var(--border2);cursor:pointer;font-size:12.5px;font-weight:600;color:var(--text2);transition:all 0.15s;user-select:none}
+    .radio-opt:hover{border-color:var(--g300);background:var(--g50)}
+    .radio-opt.selected{border-color:var(--g400);background:var(--g50);color:var(--g600)}
+    .radio-circle{width:15px;height:15px;border-radius:50%;border:1.5px solid var(--border3);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.15s}
+    .radio-opt.selected .radio-circle{border-color:var(--g500);background:var(--g500)}
+    .radio-dot{width:5px;height:5px;border-radius:50%;background:#fff;display:none}
+    .radio-opt.selected .radio-dot{display:block}
+
+    /* CHECKBOXES */
+    .chk{display:flex;align-items:flex-start;gap:10px;padding:11px 13px;border-radius:var(--r);border:1.5px solid var(--border);margin-bottom:8px;cursor:pointer;transition:all 0.15s;user-select:none}
+    .chk:hover{border-color:var(--border2);background:var(--bg2)}
+    .chk.on{border-color:var(--g300);background:var(--g50)}
+    .chk-box{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--border3);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;background:var(--bg);transition:all 0.12s;font-size:10px;line-height:1;color:#fff}
+    .chk-box.on{background:var(--g500);border-color:var(--g500)}
+    .chk-t{font-size:12.5px;font-weight:700;color:var(--text)}
+    .chk-d{font-size:11px;color:var(--text3);margin-top:2px;line-height:1.5;font-weight:500}
+
+    /* UPLOAD ZONE */
+    .upzone{border:2px dashed var(--border2);border-radius:var(--rl);padding:22px;text-align:center;cursor:pointer;transition:all 0.18s;background:var(--bg);position:relative}
+    .upzone:hover{border-color:var(--g300);background:var(--g50)}
+    .upzone.done{border-color:var(--g200);background:var(--g50);border-style:solid}
+    .upzone input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+    .cpill{display:inline-flex;align-items:center;padding:4px 10px;border-radius:20px;background:var(--g50);border:1px solid var(--g100);color:var(--g600);font-size:11px;font-weight:700;margin:3px 3px 0 0}
+
+    /* COLUMN MAPPING */
+    .colmap-grid{display:flex;flex-direction:column;gap:7px}
+    .colmap-row{display:grid;grid-template-columns:1fr 22px 1fr;gap:8px;align-items:center}
+    .col-lbl{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:7px 11px;font-size:11px;color:var(--text3);font-family:'JetBrains Mono','Roboto Mono',monospace;font-weight:500}
+    .arr{font-size:12px;color:var(--text4);text-align:center}
+    .csel{border:1.5px solid var(--g300);border-radius:var(--r);padding:7px 11px;font-size:11px;background:var(--g50);color:var(--g600);font-family:'Manrope',sans-serif;font-weight:700;cursor:pointer;width:100%}
+
+    /* INFO NOTE */
+    .info-note{background:var(--blue-bg);border:1px solid rgba(26,95,140,0.2);border-radius:var(--r);padding:10px 12px;font-size:12px;color:var(--blue);line-height:1.6;margin-bottom:8px}
+    [data-theme="dark"] .info-note{border-color:rgba(96,180,224,0.2)}
+    .sep{font-size:9.5px;font-weight:700;letter-spacing:1.5px;color:var(--text4);margin:20px 0 12px;padding-bottom:5px;border-bottom:1px solid var(--border);text-transform:uppercase}
+    .sep.first{margin-top:0}
+    .stepbar{display:flex;align-items:center;gap:8px;margin-bottom:20px}
+    .si{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--text4)}
+    .si.active{color:var(--g500)}
+    .snum{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;background:var(--bg3);color:var(--text4);flex-shrink:0}
+    .snum.active{background:var(--g500);color:#fff}
+    .sarr{color:var(--text4);font-size:12px}
+    .nfoot{padding:16px 0 0;display:flex;justify-content:flex-end;gap:10px;flex-shrink:0}
+    .proj-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .proj-task-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--rl);padding:16px;transition:all 0.15s;cursor:pointer}
+    .proj-task-card:hover{border-color:var(--border2);box-shadow:var(--shadow)}
+    .proj-task-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:5px}
+    .proj-task-desc{font-size:12px;color:var(--text3);line-height:1.65;font-weight:500}
+    .proj-task-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .setup-note{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:14px;font-size:12px;color:var(--text3);line-height:1.7;margin-bottom:14px}
+
+    .home-scroll{flex:1;overflow-y:auto;background:var(--bg)}
+    .home-scroll::-webkit-scrollbar{width:3px}
+    .home-scroll::-webkit-scrollbar-thumb{background:var(--border2)}
+    .hero{padding:70px 56px 56px;text-align:center;border-bottom:1px solid var(--border);position:relative;overflow:hidden}
+    .hero-grid-bg{position:absolute;inset:0;opacity:0.035;background:repeating-linear-gradient(0deg,transparent,transparent 28px,var(--g400) 28px,var(--g400) 29px),repeating-linear-gradient(90deg,transparent,transparent 28px,var(--g400) 28px,var(--g400) 29px);pointer-events:none}
+    .hero-name{font-family:'Roboto',sans-serif;font-size:88px;font-weight:700;letter-spacing:14px;color:var(--text);line-height:1;margin-bottom:12px}
+    .hero-name span{color:var(--g500)}
+    .hero-sub{font-size:14px;font-weight:700;letter-spacing:3px;color:var(--text3);margin-bottom:18px;text-transform:uppercase}
+    .hero-copy{font-size:13px;color:var(--text3);max-width:700px;margin:0 auto 26px;line-height:1.8;font-weight:500}
+    .hero-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+    .hsec{padding:44px 56px;border-bottom:1px solid var(--border)}
+    .hsec:last-child{border:none}
+    .hslabel{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--text4);text-transform:uppercase;margin-bottom:7px}
+    .hstitle{font-family:'Roboto',sans-serif;font-size:30px;font-weight:600;color:var(--text);margin-bottom:18px}
+    .cap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+    .cap-card{padding:17px;border:1px solid var(--border);border-radius:var(--rl);background:var(--bg);transition:all 0.15s}
+    .cap-card:hover{border-color:var(--g200);box-shadow:var(--shadow-md);transform:translateY(-2px)}
+    .cap-t{font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px}
+    .cap-d{font-size:13px;color:var(--text3);line-height:1.65;font-weight:500}
+    .split{display:flex;flex:1;overflow:hidden}
+    .split-l{flex:1;overflow-y:auto;padding:20px 26px}
+    .split-l::-webkit-scrollbar{width:3px}
+    .split-l::-webkit-scrollbar-thumb{background:var(--border2)}
+    .vis-side{width:300px;flex-shrink:0;display:flex;flex-direction:column;border-left:1px solid var(--border);overflow:hidden;background:var(--bg2)}
+
+    /* METRICS */
+    .metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+    .metric{background:var(--bg);border:1px solid var(--border);border-radius:var(--rl);padding:14px}
+    .metric strong{display:block;font-size:1.3rem;font-family:'Roboto',sans-serif;font-weight:700;color:var(--text);margin-bottom:4px}
+    .metric span{font-size:11px;color:var(--text3);font-weight:500}
+
+    /* PROCESSING */
+    .pipe-wrap{display:flex;flex-direction:column;gap:10px}
+    .pipe-card{border-radius:var(--rl);border:1.5px solid var(--border);background:var(--bg);overflow:hidden;transition:all 0.4s}
+    .pipe-card.done{border-color:var(--g200);background:var(--g50)}
+    .pipe-card.running{border-color:var(--g400);background:var(--bg2);box-shadow:0 0 0 3px rgba(45,170,82,0.1)}
+    .pipe-card-inner{display:flex;align-items:center;gap:14px;padding:16px 18px}
+    .pipe-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:20px;background:var(--bg3);transition:all 0.4s}
+    .running .pipe-icon{background:rgba(45,170,82,0.12);animation:iconpulse 1.6s ease-in-out infinite}
+    .done .pipe-icon{background:var(--g100)}
+    @keyframes iconpulse{0%,100%{box-shadow:0 0 0 0 rgba(45,170,82,0.3)}50%{box-shadow:0 0 0 6px rgba(45,170,82,0)}}
+    .pipe-name{font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px}
+    .pipe-detail{font-size:12px;color:var(--text3);font-weight:500;line-height:1.45}
+
+    /* PREVIEW */
+    .review-split{display:flex;flex:1;overflow:hidden}
+    .review-map-wrap{flex:1;padding:20px 0 20px 26px;overflow:hidden;display:flex;flex-direction:column}
+    .map-shell{flex:1;border-radius:var(--rl);overflow:hidden;border:1px solid var(--border);background:var(--bg3);min-height:200px}
+    #reviewMap{height:100%;min-height:220px;border-radius:var(--rl)}
+    .map-empty{height:100%;min-height:180px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--text4);padding:20px;font-size:12.5px;line-height:1.6}
+    .review-side{width:300px;min-width:240px;flex-shrink:0;padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+    .review-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--rl);padding:14px}
+    .review-card h3{font-size:12.5px;font-weight:700;color:var(--text);margin-bottom:8px}
+    .qa-list{padding-left:16px;color:var(--text3);font-size:12px;line-height:1.75}
+    .qa-list li{margin-bottom:2px}
+
+    /* RESULTS */
+    .results-split{display:flex;flex:1;overflow:hidden}
+    .results-scroll{flex:1;overflow-y:auto;padding:20px 26px}
+    .results-scroll::-webkit-scrollbar{width:3px}
+    .results-scroll::-webkit-scrollbar-thumb{background:var(--border2)}
+
+    /* CHART */
+    .chart-wrap{background:var(--bg);border:1px solid var(--border);border-radius:var(--rl);padding:12px;overflow:auto;margin-bottom:16px}
+    .chart-svg{width:100%;min-width:500px;height:auto;display:block}
+    .chart-empty{font-size:12.5px;color:var(--text4);padding:20px;text-align:center}
+
+    /* AURORA PANEL */
+    .a-panel{width:300px;flex-shrink:0;background:var(--bg2);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+    .a-hdr{padding:14px 16px 12px;border-bottom:1px solid var(--border);flex-shrink:0}
+    .a-title{font-family:'Roboto',sans-serif;font-size:14px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:8px}
+    .a-sub{font-size:10px;color:var(--text4);margin-top:3px;font-weight:600;letter-spacing:0.3px;text-transform:uppercase}
+    .a-body{flex:1;padding:14px 16px;overflow-y:auto;display:flex;flex-direction:column}
+    .a-body::-webkit-scrollbar{width:3px}
+    .a-body::-webkit-scrollbar-thumb{background:var(--g100)}
+    .chat-ai{background:var(--g50);border-left:2.5px solid var(--g400);border-radius:0 var(--r) var(--r) 0;padding:9px 12px;font-size:11.5px;color:var(--text2);margin-bottom:10px;line-height:1.7;max-width:96%;white-space:pre-wrap}
+    .chat-user{background:var(--g500);color:#fff;border-radius:var(--r) var(--r) 2px var(--r);padding:8px 12px;font-size:11.5px;font-weight:600;margin-bottom:10px;align-self:flex-end;max-width:85%;word-break:break-word;white-space:pre-wrap}
+    .a-input-row{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--border);flex-shrink:0;background:var(--bg2);align-items:flex-end}
+    .a-input-row textarea{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);font-size:12px;color:var(--text);padding:9px 10px;resize:none;font-family:'Manrope',sans-serif;outline:none;line-height:1.5;min-height:40px;max-height:92px}
+    .a-input-row textarea:focus{border-color:var(--g400);box-shadow:0 0 0 2px rgba(45,170,82,0.12)}
+    .a-input-row textarea::placeholder{color:var(--text4)}
+    .a-send{background:var(--g500);color:#fff;border:none;border-radius:var(--r);padding:0 14px;cursor:pointer;font-size:12px;font-weight:800;flex-shrink:0;transition:background 0.15s;min-width:50px;height:40px;font-family:'Manrope',sans-serif}
+    .a-send:hover{background:var(--g600)}
+    .pdf-row{padding:10px 12px;border-top:1px solid var(--border);flex-shrink:0;background:var(--bg2);display:flex;flex-direction:column;gap:6px}
+
+    @media(max-width:900px){
+      .sidebar{display:none}
+      .metric-grid{grid-template-columns:repeat(2,1fr)}
+      .a-panel{width:240px}
+      .review-side{width:240px}
+      .proj-grid{grid-template-columns:1fr}
+    }
+    @media(max-width:640px){
+      .hero{padding:48px 24px}
+      .hsec{padding:30px 24px}
+      .hero-name{font-size:56px;letter-spacing:8px}
+      .cap-grid{grid-template-columns:1fr}
+      .fgrid2{grid-template-columns:1fr}
+      .split{flex-direction:column}
+      .vis-side{width:100%;border-left:none;border-top:1px solid var(--border)}
+      .results-split{flex-direction:column}
+      .a-panel{width:100%;border-left:none;border-top:1px solid var(--border)}
+      .review-split{flex-direction:column}
+      .review-side{width:100%}
+    }
+  </style>
+</head>
+<body>
+<div id="shell">
+
+  <!-- TOP NAV -->
+  <nav class="topnav">
+    <a class="logo" href="/student" onclick="window._showPanel && window._showPanel('home'); return false;">
+      <span class="logo-g">GAIA</span>
+      <div class="logo-sep"></div>
+      <span class="logo-tag">Student</span>
+    </a>
+    <div class="nav-links">
+      <div class="nlnk active" data-step-pill="home" onclick="window._showPanel && window._showPanel('home')">Home</div>
+      <div class="nlnk" data-step-pill="projects" onclick="window._showPanel && window._showPanel('projects')">Projects</div>
+      <div class="nlnk" data-step-pill="analysis" onclick="window._showPanel && window._showPanel('analysis')">Analysis</div>
+      <div class="nlnk" data-step-pill="preview" onclick="window._showPanel && window._showPanel('preview')">Preview</div>
+      <div class="nlnk" data-step-pill="processing" onclick="window._showPanel && window._showPanel('processing')">Processing</div>
+      <div class="nlnk" data-step-pill="results" onclick="window._showPanel && window._showPanel('results')">Results</div>
+    </div>
+    <div class="nav-right">
+      <span id="currentStepChip" class="badge bg">Home</span>
+      <button class="ibtn" id="themeBtn" type="button" onclick="toggleDark()" title="Toggle dark mode">O</button>
+      <span id="userName" style="font-size:12px;font-weight:700;color:var(--text3)">...</span>
+      <button id="signOutBtn" class="btn btn-out btn-sm" type="button">Sign out</button>
+    </div>
+  </nav>
+
+  <!-- GLOBAL FLASH BAR -->
+  <div id="flash"></div>
+
+  <div class="body">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar off" id="sidebar">
+      <div class="sbs">
+        <div class="sbh">Projects</div>
+        <div id="recentStudies"></div>
+        <div style="padding:4px 16px 10px">
+          <button class="btn btn-ghost btn-sm" style="width:100%;justify-content:center" type="button"
+            onclick="if(window.beginStudentProjectFlow)window.beginStudentProjectFlow()">+ New project</button>
+        </div>
+      </div>
+      <div class="sb-divider"></div>
+      <div class="sb-study">
+        <div class="sbh" style="padding:0 0 6px">Current Task</div>
+        <div id="studentStudySummary" class="sb-meta-line">No project loaded yet</div>
+      </div>
+    </aside>
+
+    <!-- MAIN SCREENS -->
+    <div class="main">
+
+      <!--  SCREEN 1: Setup  -->
+      <div id="screen-home" class="screen active">
+        <div class="home-scroll">
+          <div class="hero">
+            <div class="hero-grid-bg"></div>
+            <div class="hero-name">G<span>AI</span>A</div>
+            <div style="font-size:11px;font-weight:600;color:var(--g500);letter-spacing:2px;margin-bottom:6px;text-transform:uppercase">Geospatial Automation and Inference Analysis</div>
+            <div class="hero-sub">Student Magnetic Processing Workspace</div>
+            <div class="hero-copy">GAIA Student follows the same project, task, analysis, preview, and processing flow as the main app, but keeps only the student-safe controls visible inside analysis.</div>
+            <div class="hero-btns">
+              <button class="btn btn-g" style="padding:12px 28px;font-size:13px" onclick="window._showPanel && window._showPanel('projects')">Projects</button>
+              <button class="btn btn-out" style="padding:12px 28px;font-size:13px" onclick="window._showPanel && window._showPanel('results')">Open results</button>
+            </div>
+          </div>
+
+          <div class="hsec">
+            <div class="hslabel">Platform</div>
+            <div class="hstitle">What you can do</div>
+            <div class="cap-grid">
+              <div class="cap-card"><div class="cap-t">Create projects and tasks</div><div class="cap-d">Set up a project, define the task you are working on, then upload one or more CSV files from the survey for that task.</div></div>
+              <div class="cap-card"><div class="cap-t">Apply corrections</div><div class="cap-d">Choose the core student-safe correction steps, including IGRF removal and profile filtering when they fit the dataset.</div></div>
+              <div class="cap-card"><div class="cap-t">Preview your setup</div><div class="cap-d">Preview your station locations on Google Maps and confirm that the geometry, coordinates, and correction choices look right before processing.</div></div>
+              <div class="cap-card"><div class="cap-t">Run processing</div><div class="cap-d">Execute the streamlined student pipeline and track the run in the same clear GAIA workflow style as the main app.</div></div>
+              <div class="cap-card"><div class="cap-t">Review results</div><div class="cap-d">Inspect corrected magnetic profiles, QA notes, line summaries, and a chart that is easier to interpret for coursework.</div></div>
+              <div class="cap-card"><div class="cap-t">Export your report</div><div class="cap-d">Ask Aurora Student for interpretation help and generate a student-friendly PDF report for submission or presentation.</div></div>
+            </div>
+          </div>
+
+          <div class="hsec" style="text-align:center">
+            <div class="hstitle" style="margin-bottom:8px">Ready to process your student survey?</div>
+            <div style="font-size:13px;color:var(--text3);margin-bottom:22px;font-weight:500">Move through the same GAIA flow used in the main app, but with a lighter student analysis workspace.</div>
+            <button class="btn btn-g" style="padding:12px 30px;font-size:13px" onclick="window._showPanel && window._showPanel('projects')">Go to projects</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="screen-projects" class="screen">
+        <div class="shdr" style="display:flex;align-items:center;gap:10px">
+          <div style="flex:1">
+            <div class="stitle">Projects</div>
+            <div class="ssub">View your student projects, open a task, or start a new project using the same GAIA flow as the main app.</div>
+          </div>
+          <span class="badge bg" id="projectsListCount">0 projects</span>
+          <button class="btn btn-g btn-sm" type="button" onclick="if(window.beginStudentProjectFlow)window.beginStudentProjectFlow()">+ New project</button>
+        </div>
+        <div class="scroll">
+          <div id="projectsListHost" class="proj-grid"></div>
+        </div>
+      </div>
+
+      <div id="screen-project" class="screen">
+        <div class="shdr" style="display:flex;align-items:center;gap:10px">
+          <div style="flex:1">
+            <div class="stitle" id="projTitle">Project</div>
+            <div class="ssub" id="projSub">Project overview</div>
+          </div>
+          <button class="btn btn-out btn-sm" type="button" onclick="if(window.beginStudentTaskFlow)window.beginStudentTaskFlow()">+ New task</button>
+          <button class="btn btn-g btn-sm" type="button" onclick="window._showPanel && window._showPanel('analysis')">Open analysis -></button>
+        </div>
+        <div class="scroll">
+          <div class="card" style="margin-bottom:20px">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+              <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--text3);text-transform:uppercase">Project context</div>
+            </div>
+            <div id="projContext" style="font-size:13px;color:var(--text2);line-height:1.8;font-weight:500">No project selected.</div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--text3);text-transform:uppercase">Tasks</div>
+            <span class="badge bg" id="projTaskCount">0 tasks</span>
+          </div>
+          <div id="projTaskList" class="proj-grid"></div>
+        </div>
+      </div>
+
+      <div id="screen-setup" class="screen">
+        <div class="shdr">
+          <div class="stitle">Projects</div>
+          <div class="ssub">Create a project, configure a task, upload the survey CSV, and map the columns before analysis.</div>
+        </div>
+        <div class="scroll">
+          <div class="stepbar">
+            <div class="si active" id="setupStepProject"><div class="snum active">1</div>Project details</div>
+            <div class="sarr">></div>
+            <div class="si" id="setupStepTask"><div class="snum">2</div>Task setup</div>
+          </div>
+          <div id="setupProjectPane">
+            <div class="sep first">Project</div>
+            <div class="card" style="max-width:620px;margin-bottom:14px">
+              <div class="frow">
+                <label class="fl" for="studyName">Project name</label>
+                <input id="studyName" class="fi" placeholder="Example: Magnetics practical 1">
+              </div>
+              <div class="frow" style="margin-bottom:0">
+                <label class="fl" for="studyContext">Project context</label>
+                <textarea id="studyContext" class="ftxt" rows="4"
+                  placeholder="Describe the class exercise, survey area, or overall project objective."></textarea>
+              </div>
+            </div>
+            <div id="existingProjectNote" class="setup-note" style="display:none;max-width:620px"></div>
+            <div class="nfoot" style="max-width:620px">
+              <button class="btn btn-g" id="setupToTaskBtn" type="button">Save project and continue to Task setup -></button>
+            </div>
+          </div>
+
+          <form id="studyForm" style="max-width:620px;display:none">
+            <div class="sep first">Task</div>
+            <div class="card" style="margin-bottom:14px">
+              <div class="frow">
+                <label class="fl" for="taskName">Task name</label>
+                <input id="taskName" class="fi" required placeholder="Example: Line 1 correction and interpretation">
+              </div>
+              <div class="frow" style="margin-bottom:0">
+                <label class="fl" for="taskDescription">Task description</label>
+                <textarea id="taskDescription" class="ftxt" rows="2" required
+                  placeholder="Describe what this task should process or demonstrate."></textarea>
+              </div>
+            </div>
+
+            <div class="sep">Survey configuration</div>
+            <div class="frow">
+              <label class="fl">Survey geometry</label>
+              <input id="modeSingle" type="radio" name="mode" checked style="display:none">
+              <input id="modeMulti" type="radio" name="mode" style="display:none">
+              <div class="radio-group">
+                <div class="radio-opt selected" data-mode-opt="single" onclick="setStudentMode('single')">
+                  <div class="radio-circle"><div class="radio-dot"></div></div>Single line
+                </div>
+                <div class="radio-opt" data-mode-opt="multi" onclick="setStudentMode('multi')">
+                  <div class="radio-circle"><div class="radio-dot"></div></div>Multi line
+                </div>
+              </div>
+            </div>
+
+            <div class="frow">
+              <label class="fl">Dataset state</label>
+              <input id="dataRaw" type="radio" name="dataState" checked style="display:none">
+              <input id="dataCorrected" type="radio" name="dataState" style="display:none">
+              <div class="radio-group">
+                <div class="radio-opt selected" data-data-opt="raw" onclick="setStudentData('raw')">
+                  <div class="radio-circle"><div class="radio-dot"></div></div>Raw readings
+                </div>
+                <div class="radio-opt" data-data-opt="corrected" onclick="setStudentData('corrected')">
+                  <div class="radio-circle"><div class="radio-dot"></div></div>Already corrected
+                </div>
+              </div>
+            </div>
+
+            <div class="frow">
+              <label class="fl">Coordinate system</label>
+              <input id="coordWgs84" type="radio" name="coordSystem" checked style="display:none">
+              <input id="coordUtm" type="radio" name="coordSystem" style="display:none">
+              <div class="radio-group">
+                <div class="radio-opt selected" data-coord-opt="wgs84" onclick="setStudentCoord('wgs84')">
+                  <div class="radio-circle"><div class="radio-dot"></div></div>WGS84
+                </div>
+                <div class="radio-opt" data-coord-opt="utm" onclick="setStudentCoord('utm')">
+                  <div class="radio-circle"><div class="radio-dot"></div></div>UTM
+                </div>
+              </div>
+            </div>
+
+            <div id="utmZoneRow" class="fgrid2 frow" style="display:none">
+              <div>
+                <label class="fl" for="utmZone">UTM zone</label>
+                <input id="utmZone" class="fi" type="number" min="1" max="60" placeholder="32">
+              </div>
+              <div>
+                <label class="fl" for="utmHemisphere">Hemisphere</label>
+                <select id="utmHemisphere" class="fsel">
+                  <option value="N">North</option>
+                  <option value="S">South</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="sep">Survey data files</div>
+            <div class="frow">
+              <label class="fl">CSV upload</label>
+              <div class="upzone" id="upzoneEl">
+                <input id="fileInput" type="file" accept=".csv,text/csv" multiple>
+                <div style="font-size:13px;color:var(--text3);font-weight:600;margin-bottom:4px">
+                  Drop CSV files here or click to browse
+                </div>
+                <div style="font-size:11px;color:var(--text4)">Accepts one or more .csv files from your student survey</div>
+              </div>
+              <div id="fileList" style="margin-top:8px"></div>
+            </div>
+
+            <div class="sep">Column mapping</div>
+            <div id="mappingPanel" style="display:none;margin-bottom:16px">
+              <label class="fl" style="margin-bottom:10px">Column mapping</label>
+              <div class="colmap-grid">
+                <div class="colmap-row">
+                  <div class="col-lbl">Latitude / Northing</div>
+                  <div class="arr">></div>
+                  <select id="latSelect" class="csel"></select>
+                </div>
+                <div class="colmap-row">
+                  <div class="col-lbl">Longitude / Easting</div>
+                  <div class="arr">></div>
+                  <select id="lonSelect" class="csel"></select>
+                </div>
+                <div class="colmap-row">
+                  <div class="col-lbl">Magnetic field</div>
+                  <div class="arr">></div>
+                  <select id="magSelect" class="csel"></select>
+                </div>
+                <div class="colmap-row">
+                  <div class="col-lbl">Hour</div>
+                  <div class="arr">></div>
+                  <select id="hourSelect" class="csel"></select>
+                </div>
+                <div class="colmap-row">
+                  <div class="col-lbl">Minute</div>
+                  <div class="arr">></div>
+                  <select id="minuteSelect" class="csel"></select>
+                </div>
+                <div class="colmap-row">
+                  <div class="col-lbl">Second</div>
+                  <div class="arr">></div>
+                  <select id="secondSelect" class="csel"></select>
+                </div>
+              </div>
+            </div>
+
+            <div class="nfoot">
+              <button class="btn btn-out" id="setupBackBtn" type="button"><- Back</button>
+              <button class="btn btn-g" type="submit">Save and continue to Analysis -></button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!--  SCREEN 2: Corrections  -->
+      <div id="analysisPanel" class="screen">
+        <div class="shdr">
+          <div class="stitle">Analysis</div>
+          <div class="ssub">Select the core correction steps to run before the student processing pipeline.</div>
+        </div>
+        <div class="scroll">
+          <div style="max-width:600px">
+
+            <div class="frow">
+              <label class="fl">Diurnal correction</label>
+              <div class="info-note">
+                Diurnal correction is included automatically for raw magnetic data. No configuration is needed.
+              </div>
+            </div>
+
+            <!-- IGRF -->
+            <input id="igrfToggle" type="checkbox" style="display:none">
+            <div class="chk" id="igrfChkRow" onclick="toggleStudentChk(this,'igrfToggle','igrfChkBox')">
+              <div class="chk-box" id="igrfChkBox"></div>
+              <div>
+                <div class="chk-t">IGRF removal</div>
+                <div class="chk-d">Remove the regional magnetic field using the IGRF model, evaluated station-by-station from coordinates and survey date.</div>
+              </div>
+            </div>
+            <div id="igrfDateRow" class="fgrid2 frow" style="display:none">
+              <div>
+                <label class="fl" for="igrfDate">Survey date</label>
+                <input id="igrfDate" class="fi" type="date">
+              </div>
+              <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:12px;font-size:12px;color:var(--text3);line-height:1.6">
+                IGRF is evaluated from coordinates at this date. Required for IGRF removal.
+              </div>
+            </div>
+
+            <!-- Filtering -->
+            <input id="filterToggle" type="checkbox" style="display:none">
+            <div class="chk" id="filterChkRow" onclick="toggleStudentChk(this,'filterToggle','filterChkBox')">
+              <div class="chk-box" id="filterChkBox"></div>
+              <div>
+                <div class="chk-t">Filtering</div>
+                <div class="chk-d">Apply a low-pass or high-pass filter to smooth or enhance the corrected field profile.</div>
+              </div>
+            </div>
+            <div id="filterControls" class="fgrid2 frow" style="display:none">
+              <div>
+                <label class="fl" for="filterType">Filter type</label>
+                <select id="filterType" class="fsel">
+                  <option value="low-pass">Low-pass</option>
+                  <option value="high-pass">High-pass</option>
+                </select>
+              </div>
+              <div>
+                <label class="fl" for="filterCutoff">Cutoff half-wavelength (stations)</label>
+                <input id="filterCutoff" class="fi" type="number" min="2" value="12">
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button id="reviewButton" class="btn btn-g" type="button">Save and open preview -></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!--  SCREEN 3: Preview  -->
+      <div id="reviewPanel" class="screen">
+        <div class="shdr">
+          <div class="stitle">Preview</div>
+          <div class="ssub">Preview station locations on Google Maps and confirm the project task setup before running the pipeline.</div>
+        </div>
+        <div class="review-split">
+          <div class="review-map-wrap">
+            <div class="map-shell">
+              <div id="reviewMap" style="height:100%;border-radius:var(--rl)">
+                <div class="map-empty">Upload and save a project task to preview station locations here.</div>
+              </div>
+            </div>
+          </div>
+          <div class="review-side">
+            <div class="review-card">
+              <h3>Preview summary</h3>
+              <ul id="reviewSummaryList" class="qa-list"><li>No project selected yet.</li></ul>
+            </div>
+            <div class="review-card">
+              <h3>Setup checks</h3>
+              <ul id="reviewChecksList" class="qa-list"><li>Upload and map columns to see setup checks.</li></ul>
+            </div>
+              <button id="backToAnalysisButton" class="btn btn-out" type="button" style="width:100%;justify-content:center">
+                <- Back to analysis
+              </button>
+              <button id="runButton" class="btn btn-g" type="button" style="width:100%;justify-content:center">
+                Run processing ->
+              </button>
+          </div>
+        </div>
+      </div>
+
+      <!--  SCREEN 4: Processing  -->
+      <div id="processingPanel" class="screen">
+        <div class="shdr">
+          <div class="stitle">Processing</div>
+          <div class="ssub">The student pipeline is running. This usually completes in a few minutes.</div>
+        </div>
+        <div class="scroll">
+          <div style="max-width:580px">
+            <div class="pipe-wrap">
+              <div class="pipe-card running" id="pipeRunCard">
+                <div class="pipe-card-inner">
+                  <div class="pipe-icon">01</div>
+                  <div>
+                    <div class="pipe-name">Student Processing Pipeline</div>
+                    <div class="pipe-detail" id="runStatus">Waiting to start.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!--  SCREEN 5: Results  -->
+      <div id="resultsPanel" class="screen">
+        <div class="shdr">
+          <div class="stitle">Results</div>
+          <div class="ssub">Corrected field summary, profile chart, QA warnings, and Aurora student assistant.</div>
+        </div>
+        <div class="results-split">
+          <div class="results-scroll">
+            <div id="resultsSummary" class="metric-grid"></div>
+            <div style="max-width:280px;margin-bottom:14px">
+              <label class="fl" for="lineSelect">Displayed line</label>
+              <select id="lineSelect" class="fsel"></select>
+            </div>
+            <div id="chart" class="chart-wrap">
+              <div class="chart-empty">Results will appear here after processing.</div>
+            </div>
+            <div class="review-card">
+              <h3>QA Warnings</h3>
+              <ul id="warnings" class="qa-list"></ul>
+            </div>
+          </div>
+
+          <!-- Aurora panel -->
+          <div class="a-panel">
+            <div class="a-hdr">
+              <div class="a-title">Aurora Student</div>
+              <div class="a-sub">GAIA AI assistant</div>
+            </div>
+            <div id="auroraBody" class="a-body">
+              <div class="chat-ai">Ask Aurora to explain the corrected field, line trends, QA warnings, or how to describe the result in your report.</div>
+            </div>
+            <div class="a-input-row">
+              <textarea id="auroraInput" placeholder="What does this profile suggest about local magnetic variation?" rows="2"></textarea>
+              <button id="auroraSend" class="a-send" type="button">Ask</button>
+            </div>
+            <div class="pdf-row">
+              <button id="pdfButton" class="btn btn-out btn-sm" type="button" style="width:100%;justify-content:center">
+                Generate PDF report
+              </button>
+              <div id="pdfStatus" style="font-size:11px;color:var(--text4);text-align:center">PDF export not started.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /.main -->
+  </div><!-- /.body -->
+</div><!-- /#shell -->
+
+<script>
+  function toggleDark() {
+    var h = document.documentElement;
+    var dark = h.dataset.theme === 'dark';
+    h.dataset.theme = dark ? 'light' : 'dark';
+    var btn = document.getElementById('themeBtn');
+    if (btn) btn.textContent = dark ? 'C' : 'O';
+  }
+  function setStudentMode(val) {
+    document.getElementById('modeSingle').checked = (val === 'single');
+    document.getElementById('modeMulti').checked = (val === 'multi');
+    document.getElementById('modeSingle').dispatchEvent(new Event('change'));
+    document.querySelectorAll('[data-mode-opt]').forEach(function(el) {
+      el.classList.toggle('selected', el.dataset.modeOpt === val);
+    });
+  }
+  function setStudentData(val) {
+    document.getElementById('dataRaw').checked = (val === 'raw');
+    document.getElementById('dataCorrected').checked = (val === 'corrected');
+    document.querySelectorAll('[data-data-opt]').forEach(function(el) {
+      el.classList.toggle('selected', el.dataset.dataOpt === val);
+    });
+  }
+  function setStudentCoord(val) {
+    document.getElementById('coordWgs84').checked = (val === 'wgs84');
+    document.getElementById('coordUtm').checked = (val === 'utm');
+    document.getElementById('utmZoneRow').style.display = (val === 'utm') ? 'grid' : 'none';
+    var evtEl = val === 'utm' ? 'coordUtm' : 'coordWgs84';
+    document.getElementById(evtEl).dispatchEvent(new Event('change'));
+    document.querySelectorAll('[data-coord-opt]').forEach(function(el) {
+      el.classList.toggle('selected', el.dataset.coordOpt === val);
+    });
+  }
+  function toggleStudentChk(rowEl, inputId, boxId) {
+    var inp = document.getElementById(inputId);
+    inp.checked = !inp.checked;
+    inp.dispatchEvent(new Event('change'));
+    rowEl.classList.toggle('on', inp.checked);
+    var box = document.getElementById(boxId);
+    if (box) {
+      box.classList.toggle('on', inp.checked);
+      box.textContent = inp.checked ? 'OK' : '';
+    }
+  }
+</script>
+<script type="module" src="/student/static/js/app.js"></script>
+</body>
+</html>
+
